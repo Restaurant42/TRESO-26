@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Trésorerie 2026 — Journal</title>
+<style>
+  :root{
+    --bg:#f6f7fb;--card:#fff;--ink:#1a2236;--muted:#6b7488;
+    --accent:#3b82f6;--green:#16a34a;--red:#dc2626;--amber:#f59e0b;
+    --line:#e5e7ef;--chip:#eef2ff;
+    --c1:#3b82f6;--c2:#16a34a;--c3:#f59e0b;--c4:#dc2626;
+    --c5:#8b5cf6;--c6:#0ea5e9;--c7:#ec4899;--c8:#64748b;--c0:#10b981;
+  }
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,Segoe UI,Inter,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .badge{background:var(--accent);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.04em}
+  .actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit}
+  .btn:hover{background:#f0f2f8}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.primary:hover{opacity:.92}
+  .btn.warn{color:var(--red)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .months{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .months button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit}
+  .months button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+  .kpi .value{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .kpi .delta{font-size:12px;margin-top:4px;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+  .card h3{margin:0 0 12px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}
+
+  /* Quick add bar */
+  .add{display:grid;grid-template-columns:120px 160px 1fr 130px 100px 110px auto;gap:8px;align-items:center;background:#fafbff;border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+  .add input,.add select{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 8px;font-size:13px;color:var(--ink);font-family:inherit;width:100%}
+  .add input:focus,.add select:focus{outline:none;border-color:var(--accent)}
+  .add input.amt{text-align:right;font-variant-numeric:tabular-nums}
+  .seg{display:inline-flex;background:#eef0f6;border-radius:8px;padding:2px}
+  .seg button{border:none;background:transparent;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--muted);font-family:inherit}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+  /* Operations table */
+  table.ops{width:100%;border-collapse:collapse;font-size:13px}
+  table.ops th{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:600;letter-spacing:.04em;position:sticky;top:0;background:#fff}
+  table.ops td{padding:8px 6px;border-bottom:1px solid #f1f3f9;vertical-align:middle}
+  table.ops td.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  table.ops td.amt.pos{color:var(--green)}
+  table.ops td.amt.neg{color:var(--red)}
+  table.ops tr:hover{background:#fafbff}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--chip);color:#3730a3}
+  .chip.dot::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle;background:currentColor;opacity:.7}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .pill.paid{background:#dcfce7;color:#166534}
+  .pill.plan{background:#fef3c7;color:#92400e}
+  .row-actions{opacity:0;transition:opacity .15s}
+  table.ops tr:hover .row-actions{opacity:1}
+  .icon-btn{border:none;background:transparent;cursor:pointer;color:var(--muted);padding:4px;font-size:14px}
+  .icon-btn:hover{color:var(--ink)}
+  .icon-btn.del:hover{color:var(--red)}
+
+  /* Filters bar */
+  .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .filters select,.filters input{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 8px;font-size:12px;color:var(--ink);font-family:inherit}
+  .filters .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+  /* Calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal .dh{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+  .cal .day{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;padding:4px;font-size:11px;position:relative;background:#fff}
+  .cal .day.empty{background:transparent;border-color:transparent}
+  .cal .day .n{color:var(--muted);font-weight:600}
+  .cal .day .v{position:absolute;bottom:4px;left:4px;right:4px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+  .cal .day.has{background:linear-gradient(180deg,#fff,#f8fafc)}
+  .cal .day.neg .v{color:var(--red)}
+  .cal .day.pos .v{color:var(--green)}
+  .cal .day.mix::before{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+
+  /* Donut + supplier list */
+  svg.donut{display:block;margin:0 auto}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .supplier{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f3f9;font-size:13px}
+  .supplier:last-child{border-bottom:none}
+  .supplier .name{flex:1;font-weight:600}
+  .supplier .meta{color:var(--muted);font-size:11px}
+  .supplier .v{font-variant-numeric:tabular-nums;font-weight:700}
+  .supplier .v.neg{color:var(--red)}
+  .supplier .v.pos{color:var(--green)}
+
+  .summary-row{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid #f1f3f9}
+  .summary-row.tot{font-weight:700;font-size:15px;border-top:2px solid var(--ink);border-bottom:none;padding-top:12px;margin-top:4px}
+  .summary-row .v{font-variant-numeric:tabular-nums}
+
+  .scroll{max-height:520px;overflow:auto;margin:-8px}
+  .scroll table{margin:8px}
+
+  .saveind{font-size:11px;color:var(--green);margin-left:8px;opacity:0;transition:opacity .3s}
+  .saveind.on{opacity:1}
+  .footer{margin-top:18px;font-size:11px;color:var(--muted);text-align:center}
+
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.add{grid-template-columns:1fr 1fr;gap:6px}}
+  @media print{.actions,.add,.filters,.row-actions{display:none}}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <span class="badge">EAGLE 19 — SAINTE</span>
+  <h1>Trésorerie 2026 — Journal jour par jour</h1>
+  <span class="saveind" id="saveind">✓ Enregistré</span>
+  <div class="actions">
+    <button class="btn" onclick="exportCSV()">Exporter CSV</button>
+    <button class="btn" onclick="window.print()">Imprimer</button>
+    <button class="btn warn" onclick="resetMonth()">Vider le mois</button>
+  </div>
+</div>
+<div class="sub">Saisis chaque opération datée (qui paie, quand, combien, statut <em>prévu</em> ou <em>payé</em>). Les totaux par fournisseur, le calendrier et les KPI se calculent automatiquement.</div>
+
+<div class="months" id="months"></div>
+
+<div class="grid">
+  <div class="card kpi"><div class="label">Encaissements (payés)</div><div class="value" id="kpi-enc" style="color:var(--green)">0 €</div><div class="delta" id="kpi-enc-d">0 opérations</div></div>
+  <div class="card kpi"><div class="label">Décaissements (payés)</div><div class="value" id="kpi-dec" style="color:var(--red)">0 €</div><div class="delta" id="kpi-dec-d">0 opérations</div></div>
+  <div class="card kpi"><div class="label">À payer (prévu)</div><div class="value" id="kpi-prev" style="color:var(--amber)">0 €</div><div class="delta" id="kpi-prev-d">0 échéances</div></div>
+  <div class="card kpi"><div class="label">Solde projeté fin de mois</div><div class="value" id="kpi-solde" style="color:var(--accent)">0 €</div><div class="delta" id="kpi-solde-d">avec ouverture</div></div>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Solde d'ouverture du mois <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(report)</small></h3>
+      <input id="opening" type="text" inputmode="decimal" placeholder="0,00" style="border:1px solid var(--line);background:#fafbff;border-radius:6px;padding:7px 8px;font-size:13px;width:220px;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit">
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Ajouter une opération <span id="editing-flag" style="color:var(--amber);font-weight:600;text-transform:none;letter-spacing:0;display:none">— Édition en cours</span></h3>
+      <div class="add">
+        <input id="f-date" type="date" title="Date">
+        <select id="f-cat" title="Catégorie"></select>
+        <input id="f-sup" list="suppliers" placeholder="Fournisseur ou bénéficiaire" title="Fournisseur">
+        <datalist id="suppliers"></datalist>
+        <input id="f-amt" class="amt" type="text" inputmode="decimal" placeholder="Montant 0,00" title="Montant">
+        <span class="seg" title="Sens">
+          <button id="f-sign-out" class="on" type="button">−</button>
+          <button id="f-sign-in" type="button">+</button>
+        </span>
+        <span class="seg" title="Statut">
+          <button id="f-st-paid" class="on" type="button">Payé</button>
+          <button id="f-st-plan" type="button">Prévu</button>
+        </span>
+        <button class="btn primary" onclick="addOp()">Ajouter</button>
+      </div>
+      <div class="add" style="grid-template-columns:1fr 200px;border-top:none;padding-top:0;margin-top:-6px;background:transparent;border:none">
+        <input id="f-label" placeholder="Libellé / commentaire (optionnel)">
+        <select id="f-mode">
+          <option value="">Mode de paiement…</option>
+          <option>Virement</option><option>Prélèvement</option><option>CB</option><option>Espèces</option><option>Chèque</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Opérations du mois <span id="ops-count" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">0</span></h3>
+      <div class="filters">
+        <span class="lbl">Filtrer</span>
+        <select id="ft-cat"><option value="">Toutes catégories</option></select>
+        <select id="ft-sup"><option value="">Tous fournisseurs</option></select>
+        <select id="ft-st"><option value="">Tous statuts</option><option value="paid">Payés</option><option value="plan">Prévus</option></select>
+        <input id="ft-q" placeholder="Recherche…">
+      </div>
+      <div class="scroll">
+        <table class="ops" id="ops">
+          <thead><tr>
+            <th style="width:90px">Date</th>
+            <th>Fournisseur</th>
+            <th>Catégorie</th>
+            <th>Mode</th>
+            <th>Statut</th>
+            <th class="amt" style="text-align:right;width:120px">Montant</th>
+            <th style="width:60px"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Calendrier des paiements</h3>
+      <div class="cal" id="cal"></div>
+      <div class="legend" style="margin-top:10px"><span><i style="background:var(--green)"></i>Encaissement</span><span><i style="background:var(--red)"></i>Décaissement</span><span><i style="background:var(--amber)"></i>Prévu</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Répartition des dépenses</h3>
+      <svg class="donut" viewBox="0 0 220 220" width="220" height="220" id="donut"></svg>
+      <div class="legend" id="donut-legend"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Total par fournisseur (mois)</h3>
+      <div id="suppliers-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Synthèse</h3>
+      <div id="summary"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Saisie locale (navigateur) — chaque ligne est datée. Pour brancher la sauvegarde sur ton vrai fichier <em>Treso 26.xlsx</em> ou Google Drive, demande-moi.</div>
+
+<script>
+const months=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const monthsShort=["Jan","Fév","Mars","Avril","Mai","Juin","Juil","Août","Sept","Oct","Nov","Déc"];
+
+const CATS=[
+  {key:"enc",name:"Encaissements",color:"var(--c0)",sign:1},
+  {key:"resto",name:"Fournisseurs Resto",color:"var(--c1)",sign:-1,defaults:["METRO","PROMOCASH","Sysco","RHD","Resto Pro","BERGSON","Tap fruits","Chapuis","Sextant"]},
+  {key:"loy",name:"Loyer & Locations",color:"var(--c4)",sign:-1,defaults:["LOYER BG","LOC Assiettes","LOCAM"]},
+  {key:"perso",name:"Personnel & Charges sociales",color:"var(--c2)",sign:-1,defaults:["Salaires","URSSAF","KLESIA","Malakoff","SAINTE 2","ASP"]},
+  {key:"imp",name:"Impôts & Taxes",color:"var(--c3)",sign:-1,defaults:["TVA","DGIFP","CPME LOIRE","SACEM SPRE"]},
+  {key:"ass",name:"Assurances",color:"var(--c6)",sign:-1,defaults:["AXA","Assurances"]},
+  {key:"tel",name:"Télécoms & Énergie",color:"var(--c5)",sign:-1,defaults:["ORANGE","SFR","Free","Canal plus"]},
+  {key:"bank",name:"Banque",color:"var(--c7)",sign:-1,defaults:["CREDIT MUTUEL","FRAIS BANQUE"]},
+  {key:"div",name:"Divers",color:"var(--c8)",sign:-1,defaults:["APIXEL","ACTM","SBS","Audebert C10","Avenir Bureautique","Essence","Fournitures","Fournitures Resto"]},
+];
+const catByKey=Object.fromEntries(CATS.map(c=>[c.key,c]));
+
+const STORE_KEY="treso26-journal-v1";
+let STATE = JSON.parse(localStorage.getItem(STORE_KEY)||"null") || {
+  current: 3, // Avril
+  opening: {},
+  ops: [],
+  nextId: 1
+};
+let EDITING_ID = null;
+
+// Migrate from previous saisie if exists
+try{
+  const old=JSON.parse(localStorage.getItem("treso26-data-v1")||"null");
+  if(old && !STATE._migrated){
+    Object.keys(old).filter(k=>!isNaN(parseInt(k))).forEach(m=>{
+      const mi=parseInt(m);
+      const items=(old[m].items||{});
+      Object.entries(items).forEach(([catKey,sup])=>{
+        Object.entries(sup).forEach(([name,val])=>{
+          const v=parseFloat(String(val).replace(',','.'))||0;
+          if(v){
+            const sign=catByKey[catKey].sign;
+            STATE.ops.push({id:STATE.nextId++,month:mi,date:`2026-${String(mi+1).padStart(2,'0')}-15`,cat:catKey,supplier:name,amount:Math.abs(v),sign,status:'paid',mode:'',label:''});
+          }
+        });
+      });
+      if(old[m].opening) STATE.opening[mi]=parseFloat(String(old[m].opening).replace(',','.'))||0;
+    });
+    STATE._migrated=true;save();
+  }
+}catch(e){}
+
+function save(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(STATE));
+  const el=document.getElementById('saveind');el.classList.add('on');
+  clearTimeout(window._st);window._st=setTimeout(()=>el.classList.remove('on'),900);
+}
+function fmt(n){return (n||0).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+" €"}
+function parseNum(s){if(typeof s==='number')return s;s=(s||"").replace(/\s/g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n}
+function curMonth(){return STATE.current}
+function curOps(){return STATE.ops.filter(o=>o.month===curMonth())}
+function suppliersList(){const s=new Set();CATS.forEach(c=>(c.defaults||[]).forEach(d=>s.add(d)));STATE.ops.forEach(o=>s.add(o.supplier));return [...s].sort()}
+
+// Form helpers
+function bindSeg(idOn,idOff,onClick){
+  document.getElementById(idOn).onclick=()=>{document.getElementById(idOn).classList.add('on');document.getElementById(idOff).classList.remove('on');onClick(true)};
+  document.getElementById(idOff).onclick=()=>{document.getElementById(idOff).classList.add('on');document.getElementById(idOn).classList.remove('on');onClick(false)};
+}
+let formSign=-1, formStatus='paid';
+function setupForm(){
+  // category dropdown
+  const sel=document.getElementById('f-cat');sel.innerHTML='';
+  CATS.forEach(c=>{const o=document.createElement('option');o.value=c.key;o.textContent=c.name;sel.appendChild(o)});
+  sel.value='resto';
+  // suppliers datalist
+  const dl=document.getElementById('suppliers');dl.innerHTML=suppliersList().map(s=>`<option value="${s.replace(/"/g,'&quot;')}">`).join('');
+  // default date: today (or 1st of selected month if not in month)
+  const t=new Date();const ms=String(curMonth()+1).padStart(2,'0');
+  const d=t.getMonth()===curMonth()?t.toISOString().slice(0,10):`2026-${ms}-01`;
+  document.getElementById('f-date').value=d;
+  bindSeg('f-sign-out','f-sign-in',isOut=>{formSign=isOut?-1:1; if(!isOut) sel.value='enc'; else if(sel.value==='enc') sel.value='resto'});
+  bindSeg('f-st-paid','f-st-plan',isPaid=>{formStatus=isPaid?'paid':'plan'});
+  // Filters
+  const fc=document.getElementById('ft-cat');fc.innerHTML='<option value="">Toutes catégories</option>'+CATS.map(c=>`<option value="${c.key}">${c.name}</option>`).join('');
+  fc.onchange=renderOps;
+  document.getElementById('ft-st').onchange=renderOps;
+  document.getElementById('ft-q').oninput=renderOps;
+}
+
+function addOp(){
+  const date=document.getElementById('f-date').value;
+  const cat=document.getElementById('f-cat').value;
+  const sup=(document.getElementById('f-sup').value||'').trim();
+  const amt=parseNum(document.getElementById('f-amt').value);
+  const label=(document.getElementById('f-label').value||'').trim();
+  const mode=document.getElementById('f-mode').value;
+  if(!date){alert('Sélectionne une date');return}
+  if(!sup){alert('Saisis un fournisseur');return}
+  if(!amt){alert('Saisis un montant');return}
+  const m=parseInt(date.slice(5,7))-1;
+  const sign = catByKey[cat].sign === 1 ? 1 : formSign;
+  if(EDITING_ID){
+    const op=STATE.ops.find(o=>o.id===EDITING_ID);
+    Object.assign(op,{date,month:m,cat,supplier:sup,amount:Math.abs(amt),sign,status:formStatus,mode,label});
+    EDITING_ID=null;document.getElementById('editing-flag').style.display='none';
+  } else {
+    STATE.ops.push({id:STATE.nextId++,date,month:m,cat,supplier:sup,amount:Math.abs(amt),sign,status:formStatus,mode,label});
+  }
+  // reset
+  document.getElementById('f-amt').value='';
+  document.getElementById('f-sup').value='';
+  document.getElementById('f-label').value='';
+  document.getElementById('f-mode').value='';
+  // jump current month to operation month
+  STATE.current=m;
+  save();renderAll();
+  document.getElementById('f-sup').focus();
+}
+function editOp(id){
+  const op=STATE.ops.find(o=>o.id===id);if(!op)return;
+  document.getElementById('f-date').value=op.date;
+  document.getElementById('f-cat').value=op.cat;
+  document.getElementById('f-sup').value=op.supplier;
+  document.getElementById('f-amt').value=String(op.amount).replace('.',',');
+  document.getElementById('f-label').value=op.label||'';
+  document.getElementById('f-mode').value=op.mode||'';
+  formSign=op.sign;
+  document.getElementById('f-sign-out').classList.toggle('on',op.sign<0);
+  document.getElementById('f-sign-in').classList.toggle('on',op.sign>0);
+  formStatus=op.status;
+  document.getElementById('f-st-paid').classList.toggle('on',op.status==='paid');
+  document.getElementById('f-st-plan').classList.toggle('on',op.status==='plan');
+  EDITING_ID=id;document.getElementById('editing-flag').style.display='inline';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delOp(id){
+  if(!confirm('Supprimer cette opération ?'))return;
+  STATE.ops=STATE.ops.filter(o=>o.id!==id);save();renderAll();
+}
+function togglePaid(id){
+  const op=STATE.ops.find(o=>o.id===id);if(!op)return;
+  op.status = op.status==='paid'?'plan':'paid';save();renderAll();
+}
+
+function renderMonths(){
+  const mEl=document.getElementById('months');mEl.innerHTML='';
+  months.forEach((m,i)=>{
+    const b=document.createElement('button');
+    const cnt=STATE.ops.filter(o=>o.month===i).length;
+    b.innerHTML=monthsShort[i]+(cnt?` <span style="opacity:.6;font-size:11px">${cnt}</span>`:'');
+    if(i===curMonth())b.classList.add('on');
+    b.onclick=()=>{STATE.current=i;save();renderAll()};
+    mEl.appendChild(b);
+  });
+}
+
+function renderOps(){
+  const tbody=document.querySelector('#ops tbody');
+  const fc=document.getElementById('ft-cat').value;
+  const fs=document.getElementById('ft-st').value;
+  const fq=(document.getElementById('ft-q').value||'').toLowerCase();
+  let ops=curOps().slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(fc) ops=ops.filter(o=>o.cat===fc);
+  if(fs) ops=ops.filter(o=>o.status===fs);
+  if(fq) ops=ops.filter(o=>(o.supplier+' '+o.label).toLowerCase().includes(fq));
+  document.getElementById('ops-count').textContent=ops.length+' opérations';
+  if(!ops.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Aucune opération ce mois — saisis-en une au-dessus.</td></tr>`;
+    // refresh supplier filter anyway
+    const fsup=document.getElementById('ft-sup');
+    return;
+  }
+  tbody.innerHTML=ops.map(o=>{
+    const c=catByKey[o.cat];
+    const dt=new Date(o.date);const day=dt.getDate(),wd=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'][dt.getDay()];
+    return `<tr>
+      <td><strong>${String(day).padStart(2,'0')}/${String(o.month+1).padStart(2,'0')}</strong><br><span style="color:var(--muted);font-size:11px">${wd}</span></td>
+      <td><strong>${o.supplier}</strong>${o.label?`<br><span style="color:var(--muted);font-size:11px">${o.label}</span>`:''}</td>
+      <td><span class="chip" style="background:${c.color}20;color:${c.color}">${c.name}</span></td>
+      <td><span style="color:var(--muted);font-size:12px">${o.mode||'—'}</span></td>
+      <td><span class="pill ${o.status==='paid'?'paid':'plan'}" style="cursor:pointer" onclick="togglePaid(${o.id})">${o.status==='paid'?'Payé':'Prévu'}</span></td>
+      <td class="amt ${o.sign>0?'pos':'neg'}">${o.sign>0?'+':'−'} ${fmt(o.amount)}</td>
+      <td><span class="row-actions">
+        <button class="icon-btn" onclick="editOp(${o.id})" title="Modifier">✎</button>
+        <button class="icon-btn del" onclick="delOp(${o.id})" title="Supprimer">×</button>
+      </span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderKPIs(){
+  const ops=curOps();
+  let enc=0,encN=0,dec=0,decN=0,prev=0,prevN=0;
+  ops.forEach(o=>{
+    if(o.status==='paid'){
+      if(o.sign>0){enc+=o.amount;encN++} else {dec+=o.amount;decN++}
+    } else {
+      prev+=o.amount;prevN++;
+    }
+  });
+  const opening=parseNum(STATE.opening[curMonth()]);
+  // projected: opening + paid net + planned (signed)
+  let plannedNet=0;ops.filter(o=>o.status==='plan').forEach(o=>{plannedNet+=o.sign*o.amount});
+  const solde=opening+enc-dec+plannedNet;
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set('kpi-enc',fmt(enc));set('kpi-enc-d',encN+' opérations');
+  set('kpi-dec',fmt(dec));set('kpi-dec-d',decN+' opérations');
+  set('kpi-prev',fmt(prev));set('kpi-prev-d',prevN+' échéances');
+  set('kpi-solde',fmt(solde));
+  document.getElementById('kpi-solde').style.color=solde>=0?'var(--accent)':'var(--red)';
+  // summary
+  document.getElementById('summary').innerHTML=`
+    <div class="summary-row"><span>Solde d'ouverture</span><span class="v">${fmt(opening)}</span></div>
+    <div class="summary-row"><span style="color:var(--green)">+ Encaissements payés</span><span class="v" style="color:var(--green)">${fmt(enc)}</span></div>
+    <div class="summary-row"><span style="color:var(--red)">− Décaissements payés</span><span class="v" style="color:var(--red)">${fmt(dec)}</span></div>
+    <div class="summary-row"><span style="color:var(--amber)">± Prévus (net)</span><span class="v" style="color:var(--amber)">${plannedNet>=0?'+':''}${fmt(plannedNet)}</span></div>
+    <div class="summary-row tot"><span>Solde projeté fin de mois</span><span class="v" style="color:${solde>=0?'var(--accent)':'var(--red)'}">${fmt(solde)}</span></div>
+  `;
+}
+
+function renderDonut(){
+  const byCat={};CATS.filter(c=>c.sign<0).forEach(c=>byCat[c.key]=0);
+  curOps().forEach(o=>{if(o.sign<0)byCat[o.cat]=(byCat[o.cat]||0)+o.amount});
+  const cats=CATS.filter(c=>c.sign<0).map(c=>({name:c.name,val:byCat[c.key]||0,c:c.color}));
+  const tot=cats.reduce((s,x)=>s+x.val,0);
+  const cx=110,cy=110,r=78,sw=24;
+  let html='',acc=0;
+  if(tot===0){
+    html=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="#eef0f6" stroke-width="${sw}" fill="none"/>
+          <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#9ca3af">Aucune dépense ce mois</text>`;
+  } else {
+    cats.forEach(c=>{
+      if(c.val<=0)return;
+      const frac=c.val/tot;const start=acc,end=acc+frac;acc=end;
+      const a1=2*Math.PI*start-Math.PI/2,a2=2*Math.PI*end-Math.PI/2;
+      const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+      const x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+      const large=frac>0.5?1:0;
+      html+=`<path d="M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}" stroke="${c.c}" stroke-width="${sw}" fill="none"/>`;
+    });
+    html+=`<text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="11" fill="#6b7488">Total dépenses</text>
+           <text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="18" font-weight="700" fill="#1a2236">${tot.toLocaleString('fr-FR')} €</text>`;
+  }
+  document.getElementById('donut').innerHTML=html;
+  document.getElementById('donut-legend').innerHTML=cats.filter(c=>c.val>0).map(c=>`<span><i style="background:${c.c}"></i>${c.name} · ${tot?(c.val/tot*100).toFixed(0):0}%</span>`).join('') || '<span style="color:var(--muted)">—</span>';
+}
+
+function renderCalendar(){
+  const m=curMonth();
+  const first=new Date(2026,m,1);
+  const daysIn=new Date(2026,m+1,0).getDate();
+  const startDow=(first.getDay()+6)%7; // Lundi=0
+  const dh=['L','M','M','J','V','S','D'];
+  const ops=curOps();
+  // group by day
+  const byDay={};ops.forEach(o=>{const d=parseInt(o.date.slice(8,10));byDay[d]=byDay[d]||[];byDay[d].push(o)});
+  let html=dh.map(d=>`<div class="dh">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++)html+='<div class="day empty"></div>';
+  for(let d=1;d<=daysIn;d++){
+    const list=byDay[d]||[];
+    let net=0,hasPlan=false,hasPos=false,hasNeg=false;
+    list.forEach(o=>{net+=o.sign*o.amount;if(o.status==='plan')hasPlan=true;if(o.sign>0)hasPos=true;else hasNeg=true});
+    const cls=list.length?(net>=0?'pos':'neg')+(hasPlan?' mix':'')+' has':'';
+    const v=list.length?(Math.abs(net)>=1000?(net/1000).toFixed(1)+'k':Math.round(net))+' €':'';
+    html+=`<div class="day ${cls}" title="${list.map(o=>o.supplier+' '+(o.sign>0?'+':'−')+fmt(o.amount)).join(' • ')}"><div class="n">${d}</div><div class="v">${list.length?(net>=0?'+':'−')+v.replace('-','').replace('+',''):''}</div></div>`;
+  }
+  document.getElementById('cal').innerHTML=html;
+}
+
+function renderSuppliers(){
+  const ops=curOps();
+  const map={};
+  ops.forEach(o=>{
+    const k=o.supplier;
+    if(!map[k])map[k]={name:k,cat:o.cat,total:0,count:0,lastDate:o.date,planned:0};
+    map[k].total += o.sign*o.amount;
+    map[k].count++;
+    if(o.date>map[k].lastDate)map[k].lastDate=o.date;
+    if(o.status==='plan')map[k].planned+=o.amount;
+  });
+  const list=Object.values(map).sort((a,b)=>Math.abs(b.total)-Math.abs(a.total));
+  const root=document.getElementById('suppliers-list');
+  if(!list.length){root.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0">Aucun fournisseur ce mois.</div>';return}
+  root.innerHTML=list.map(s=>{
+    const c=catByKey[s.cat];
+    const lastD=new Date(s.lastDate);const dd=String(lastD.getDate()).padStart(2,'0')+'/'+String(lastD.getMonth()+1).padStart(2,'0');
+    return `<div class="supplier">
+      <span style="width:8px;height:8px;border-radius:2px;background:${c.color}"></span>
+      <div style="flex:1;min-width:0">
+        <div class="name">${s.name}</div>
+        <div class="meta">${s.count} op. · dernière ${dd}${s.planned?` · prévu ${fmt(s.planned)}`:''}</div>
+      </div>
+      <div class="v ${s.total>=0?'pos':'neg'}">${s.total>=0?'+':'−'} ${fmt(Math.abs(s.total))}</div>
+    </div>`;
+  }).join('');
+  // also feed supplier filter
+  const fsup=document.getElementById('ft-sup');
+  // (kept simple; reserved for future use)
+}
+
+function bindOpening(){
+  const el=document.getElementById('opening');
+  el.value=STATE.opening[curMonth()]?String(STATE.opening[curMonth()]).replace('.',','):'';
+  el.oninput=e=>{STATE.opening[curMonth()]=parseNum(e.target.value);save();renderKPIs()};
+  el.onblur=e=>{const v=parseNum(e.target.value);e.target.value=v?String(v).replace('.',','):''};
+}
+
+function renderAll(){
+  renderMonths();bindOpening();renderKPIs();renderOps();renderDonut();renderCalendar();renderSuppliers();
+  // refresh suppliers datalist
+  document.getElementById('suppliers').innerHTML=suppliersList().map(s=>`<option value="${s.replace(/"/g,'&quot;')}">`).join('');
+}
+
+function resetMonth(){
+  if(!confirm('Vider toute la saisie de '+months[curMonth()]+' ?'))return;
+  STATE.ops=STATE.ops.filter(o=>o.month!==curMonth());
+  delete STATE.opening[curMonth()];
+  save();renderAll();
+}
+
+function exportCSV(){
+  const rows=[['Date','Mois','Catégorie','Fournisseur','Libellé','Mode','Statut','Sens','Montant']];
+  STATE.ops.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>{
+    rows.push([o.date,months[o.month],catByKey[o.cat].name,o.supplier,o.label||'',o.mode||'',o.status==='paid'?'Payé':'Prévu',o.sign>0?'+':'−',String(o.amount).replace('.',',')]);
+  });
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Treso_26_journal.csv';a.click();
+}
+
+setupForm();renderAll();
+</script>
+</body>
+</html>
